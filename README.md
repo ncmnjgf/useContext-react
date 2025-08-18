@@ -1,12 +1,55 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# React useContext Hook
 
-Currently, two official plugins are available:
+## 📌 Why useContext?
+- Avoids **prop drilling** (passing props through many levels).
+- Lets components access **shared state** directly from a **Provider**.
+- Great for **theme, auth, language, feature flags**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## ⚙️ How it works
+1. **Create Context**
+   ```js
+   const ThemeContext = React.createContext();
+Provide Value
 
-## Expanding the ESLint configuration
+jsx
+Copy code
+<ThemeContext.Provider value={value}>
+  <App />
+</ThemeContext.Provider>
+Consume Context
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+js
+Copy code
+const theme = useContext(ThemeContext);
+✅ Example
+jsx
+Copy code
+import React, { createContext, useContext, useState } from "react";
+
+const ThemeContext = createContext();
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState("light");
+  const toggle = () => setTheme(t => (t === "light" ? "dark" : "light"));
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggle }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+function Button() {
+  const { theme, toggle } = useContext(ThemeContext);
+  return <button onClick={toggle}>Current: {theme}</button>;
+}
+🚀 Best Practices
+Use useMemo to prevent unnecessary re-renders.
+
+For complex state, pair with useReducer.
+
+Don’t put frequently changing values (like input text) in context.
+
+Split into multiple contexts (e.g., AuthContext, ThemeContext) instead of one big one.
+
